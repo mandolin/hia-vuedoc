@@ -24,7 +24,22 @@ the measured template convention; empty or recovered spans stay unverified.
 Annotation `source.offset` is zero-based UTF-16 within its compiler block content;
 use the documentation source-map range for a file location.
 
-The VueDoc runner accepts `options.emitCoordinateProfile: true` or `--coordinate-profile` to emit a separate `ordinary-source-map-coordinate-profile@0.1.0-draft` for a proven native template slot. This is disabled by default. Inline and preprocessed templates are rejected for this option; script and style source-map columns stay unverified. The sidecar alone does not grant source access or establish an exact anchor: the consuming host must check the two actual maps and authorized SFC bytes. See the producer package README for the precise input boundary.
+Set `options.emitCoordinateProfile: true` or pass `--coordinate-profile` to
+write an `ordinary-source-map-coordinate-profile@1.0.0` sidecar for a proven
+native template slot. This option is disabled by default. It requires
+`emitDocSourceMap: true` and `sourcesContentPolicy: "none"`. Inline and
+preprocessed templates are rejected for this option. Script and style
+source-map columns stay unverified.
+
+To report an exact anchor, the consuming host must verify the actual ordinary
+and documentation maps against the authorized SFC bytes. The
+[strict reader](https://github.com/mandolin/HIA-Documentation/blob/main/docs/ordinary-source-map-coordinate-profile.md)
+still accepts the exact `0.1.0-draft` identity. To migrate, rebuild both maps and
+the sidecar together. See the [VueDoc producer](packages/vuedoc-producer/README.md)
+for the precise input boundary.
+
+中文：仅对已证明的原生模板槽位写出 1.0.0 侧载。旧草案继续精确读取，迁移时同轮重建两张地图和侧载，
+并用获准读取的 SFC 原始字节复验。
 
 ## Fixture
 

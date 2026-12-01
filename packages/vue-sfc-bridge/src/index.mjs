@@ -6,6 +6,14 @@ const HIA_SOURCE_MODEL_VERSION = "0.2.0";
 /** @lang zh-CN 单独调用桥接器时默认链接当前新版映射；调用方可传入实际映射版本。 @lang en Standalone bridge calls default to the current map version; callers may supply the actual map version. */
 const DEFAULT_DOC_SOURCE_MAP_CONTRACT_VERSION = "1.1.0";
 
+/**
+ * @lang zh-CN 将 Vue 组件和 HTML 类符号投影到历史 HTMDoc 格式，模板注释保留其 Vue 来源。
+ * @lang en Projects Vue component and HTML-kind symbols into the historical HTMDoc format. Template annotations retain their Vue origin.
+ * @param {object} vueArtifact <lang><zh-CN>Vue 提取工件，须带符号、注释和源位置。</zh-CN><en>Vue extraction artifact with symbols, annotations and source positions.</en></lang>
+ * @param {object} [options] <lang><zh-CN>可选模板工件路径、语言或文档源码映射引用。</zh-CN><en>Optional template artifact path, locale overrides or documentation source-map reference.</en></lang>
+ * @returns {object} <lang><zh-CN>HTMDoc 0.1.0-draft 投影，保留已有双语字段。</zh-CN><en>HTMDoc 0.1.0-draft projection retaining existing bilingual fields.</en></lang>
+ * @throws {Error} <lang><zh-CN>工件契约名或 symbols 数组无效。</zh-CN><en>The artifact contract name or symbols array is invalid.</en></lang>
+ */
 export function vueDocToHtmlExtraction(vueArtifact, options = {}) {
   assertVueDocArtifact(vueArtifact);
   const templatePath = normalizePath(options.templatePath ?? vueArtifact.source.path);
@@ -182,6 +190,12 @@ export function vueDocToHiaDocument(vueArtifact, options = {}) {
   };
 }
 
+/**
+ * @lang zh-CN 检查 Vue 工件的契约名和 symbols 数组，供桥接入口使用。
+ * @lang en Checks the Vue artifact contract name and symbols array for bridge callers.
+ * @param {object} artifact <lang><zh-CN>调用方提供的提取工件。</zh-CN><en>Extraction artifact supplied by the caller.</en></lang>
+ * @throws {Error} <lang><zh-CN>工件缺失、契约名不符或 symbols 不是数组。</zh-CN><en>The artifact is missing, the contract name differs, or symbols is not an array.</en></lang>
+ */
 export function assertVueDocArtifact(artifact) {
   if (!artifact || artifact.contract !== VUEDOC_EXTRACTION_CONTRACT) {
     throw new Error(`Expected ${VUEDOC_EXTRACTION_CONTRACT} artifact.`);

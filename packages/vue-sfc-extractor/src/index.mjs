@@ -21,7 +21,10 @@ const HIA_TEXT_I18N_MODEL_VERSION = "0.2.0";
  * @lang zh-CN 提取单文件组件的块、注释和符号；块位置按 Vue 编译器的 UTF-16 源码偏移截取，解析错误保留为诊断。
  * @lang en Extracts SFC blocks, annotations and symbols; slices block content by Vue compiler UTF-16 source offsets and retains parse errors as diagnostics.
  * @param {string} sourceText <lang><zh-CN>原始 Vue 源码，未经预处理。</zh-CN><en>Original, unpreprocessed Vue source.</en></lang>
- * @param {{path?:string,filename?:string,defaultLocale?:string}} [options] <lang><zh-CN>相对来源路径、可选编译器文件名和默认语言。</zh-CN><en>Relative source path, optional compiler filename and default locale.</en></lang>
+ * @param {object} [options] <lang><zh-CN>来源与语言选项。</zh-CN><en>Source and locale options.</en></lang>
+ * @param {string} [options.path] <lang><zh-CN>安全相对来源路径，默认 src/Component.vue。</zh-CN><en>Safe relative source path, defaulting to src/Component.vue.</en></lang>
+ * @param {string} [options.filename] <lang><zh-CN>传给编译器的文件名，默认采用来源路径。</zh-CN><en>Filename passed to the compiler, defaulting to the source path.</en></lang>
+ * @param {string} [options.defaultLocale] <lang><zh-CN>默认语言，未提供有效值时使用英语。</zh-CN><en>Default locale, with English used when no valid value is supplied.</en></lang>
  * @returns {object} <lang><zh-CN>不嵌入源码正文的 VueDoc 提取工件；无文档注释时仍保留组件身份。</zh-CN><en>VueDoc extraction artifact without embedded source body; retains component identity when no documentation comment exists.</en></lang>
  * @throws {Error} <lang><zh-CN>来源路径不安全或编译器无法处理输入时抛出；普通解析错误写入 diagnostics。</zh-CN><en>Throws for an unsafe source path or compiler failure; ordinary parse errors go to diagnostics.</en></lang>
  */
@@ -92,6 +95,14 @@ export function extractVueSfc(sourceText, options = {}) {
   };
 }
 
+/**
+ * @lang zh-CN 用 Vue 编译器在内存中生成单文件组件的模板、脚本和样式输出。保留实际返回的地图并剔除来源正文。
+ * @lang en Compiles Vue single-file component templates, scripts and styles in memory. Keeps compiler-provided maps with source bodies removed.
+ * @param {string} sourceText <lang><zh-CN>单文件组件原始文本。</zh-CN><en>Original single-file component text.</en></lang>
+ * @param {object} [options] <lang><zh-CN>可选的文件路径和组件编译标识。</zh-CN><en>Optional file path and component compile identifier.</en></lang>
+ * @returns {object} <lang><zh-CN>解析描述符、解析错误和按块编译的输出。每个块可携带编译器诊断。</zh-CN><en>Parsed descriptor, parse errors and per-block outputs. A block can contain compiler diagnostics.</en></lang>
+ * @throws {Error} <lang><zh-CN>Vue 编译器抛出的异常，例如脚本编译错误。</zh-CN><en>Errors thrown by the Vue compiler, such as a script compilation failure.</en></lang>
+ */
 export function compileVueSfc(sourceText, options = {}) {
   const sourcePath = normalizePath(options.path ?? "src/Component.vue");
   const parsed = parse(sourceText, {
@@ -224,7 +235,7 @@ function extractAnnotationsFromBlock(block, blockContent) {
  * @lang en Finds comments within exact content of one block, returning zero-based UTF-16 starts relative to that content.
  * @param {string} text <lang><zh-CN>编译器块内容。</zh-CN><en>Compiler block content.</en></lang>
  * @param {string} blockType <lang><zh-CN>决定模板或脚本/样式注释格式的块类型。</zh-CN><en>Block type selecting template or script/style comment syntax.</en></lang>
- * @returns {{body:string,offset:number}[]} <lang><zh-CN>注释正文及块内容内起点。</zh-CN><en>Comment bodies and starts within block content.</en></lang>
+ * @returns {Array<{body:string,offset:number}>} <lang><zh-CN>注释正文及块内容内起点。</zh-CN><en>Comment bodies and starts within block content.</en></lang>
  */
 function collectCommentBodies(text, blockType) {
   const patterns = blockType === "template"
